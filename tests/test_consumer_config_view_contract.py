@@ -16,7 +16,7 @@ SINGLE_READS = (
 COLLECTION_READS = ("findNamespaces", "getPublicAppNamespaceInstances")
 RELEASE_READS = (
     "loadLatestActiveRelease", "getReleaseById", "findActiveReleases", "compareRelease",
-    "getInstanceCountByNamespace", "getByRelease", "getByReleasesAndNamespaceNotIn",
+    "getInstanceCountByNamespace", "getByRelease", "getByNamespace", "getByReleasesAndNamespaceNotIn",
 )
 
 
@@ -85,6 +85,20 @@ class ConsumerConfigViewContractTest(unittest.TestCase):
       with self.subTest(operation=operation_id):
         self.assertIn("父 Namespace", self.operations[operation_id]["description"])
         self.assertIn("父 Cluster", self.operations[operation_id]["description"])
+
+  def test_branch_items_use_structured_400_for_missing_or_mismatched_branch(self):
+    responses = self.operations["findBranchItems"]["responses"]
+    self.assertNotIn("404", responses)
+    response = responses["400"]
+    self.assertIn("分支不存在", response["description"])
+    self.assertIn("不属于", response["description"])
+    self.assertEqual(ERROR_SCHEMA, response["content"]["application/json"]["schema"]["$ref"])
+
+  def test_active_releases_description_includes_get_path(self):
+    path = "/openapi/v1/envs/{env}/apps/{appId}/clusters/{clusterName}/namespaces/{namespaceName}/releases/active"
+    description = self.spec["paths"][path]["get"]["description"]
+    self.assertIn(f"GET {path}", " ".join(description.split()))
+    self.assertNotIn(">-", description)
 
 
 if __name__ == "__main__":

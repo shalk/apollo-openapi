@@ -1462,8 +1462,8 @@ paths:
                   value: 'verbose'
                   comment: '测试调试级别'
           headers: {}
-        '404':
-          description: '分支不存在'
+        '400':
+          description: 分支不存在，或不属于请求指定的父 Namespace 和 Cluster
           content:
             application/json:
               schema:
@@ -2393,7 +2393,7 @@ paths:
       operationId: findActiveReleases
       deprecated: false
       description: |
-        >-
+        GET /openapi/v1/envs/{env}/apps/{appId}/clusters/{clusterName}/namespaces/{namespaceName}/releases/active
         Consumer Token 继续要求目标 Namespace 的发布权限，否则返回 HTTP 403。该要求独立于 configView.memberOnly.consumer.envs；环境列表为空、环境未启用或 Namespace 为公共时仍适用。
       tags:
         - Release Management
@@ -2641,6 +2641,9 @@ paths:
       summary: 根据namespaceName查询实例（new added）
       operationId: getByNamespace
       deprecated: false
+      description: |
+        GET /openapi/v1/envs/{env}/instances/by-namespace
+        Consumer Token 继续要求目标 Namespace 的发布权限，否则返回 HTTP 403。该要求独立于 configView.memberOnly.consumer.envs；环境列表为空、环境未启用或 Namespace 为公共时仍适用。
       tags:
         - Instance Management
       parameters:
@@ -2725,6 +2728,12 @@ paths:
                         dataChangeLastModifiedTime: ''
                     dataChangeCreatedTime: ''
           headers: {}
+        '403':
+          description: Consumer Token 缺少目标 Namespace 的发布权限
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExceptionResponse'
   /openapi/v1/envs/{env}/instances/by-namespace-and-releases-not-in: # avoidng confliction with other server endpoint
     get:
       summary: 查询不在指定发布版本中的实例 (new added)
