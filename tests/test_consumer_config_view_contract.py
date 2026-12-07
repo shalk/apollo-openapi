@@ -81,18 +81,20 @@ class ConsumerConfigViewContractTest(unittest.TestCase):
     self.assertIn("源 Namespace 和所有比较目标 Namespace", self.operations["compareItems"]["description"])
     self.assertIn("先过滤", self.operations["getPublicAppNamespaceInstances"]["description"])
     self.assertIn("可读结果分页", self.operations["getPublicAppNamespaceInstances"]["description"])
+    self.assertIn("未受限制的 Consumer 请求直接使用所请求的页",
+                  self.operations["getPublicAppNamespaceInstances"]["description"])
     for operation_id in ("findBranch", "findBranchItems"):
       with self.subTest(operation=operation_id):
         self.assertIn("父 Namespace", self.operations[operation_id]["description"])
         self.assertIn("父 Cluster", self.operations[operation_id]["description"])
 
-  def test_branch_items_use_structured_400_for_missing_or_mismatched_branch(self):
+  def test_branch_items_distinguish_missing_branch_from_parent_mismatch(self):
     responses = self.operations["findBranchItems"]["responses"]
-    self.assertNotIn("404", responses)
-    response = responses["400"]
-    self.assertIn("分支不存在", response["description"])
-    self.assertIn("不属于", response["description"])
-    self.assertEqual(ERROR_SCHEMA, response["content"]["application/json"]["schema"]["$ref"])
+    for status, meaning in (("400", "不匹配"), ("404", "不存在分支")):
+      with self.subTest(status=status):
+        response = responses[status]
+        self.assertIn(meaning, response["description"])
+        self.assertEqual(ERROR_SCHEMA, response["content"]["application/json"]["schema"]["$ref"])
 
   def test_active_releases_description_includes_get_path(self):
     path = "/openapi/v1/envs/{env}/apps/{appId}/clusters/{clusterName}/namespaces/{namespaceName}/releases/active"

@@ -1463,13 +1463,19 @@ paths:
                   comment: '测试调试级别'
           headers: {}
         '400':
-          description: 分支不存在，或不属于请求指定的父 Namespace 和 Cluster
+          description: 分支名称与请求指定的父 Namespace 和 Cluster 下的分支不匹配
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ExceptionResponse'
         '403':
           description: 配置查看权限不足
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExceptionResponse'
+        '404':
+          description: 请求指定的父 Namespace 和 Cluster 下不存在分支
           content:
             application/json:
               schema:
@@ -3441,7 +3447,7 @@ paths:
       description: |
         GET /openapi/v1/envs/{env}/appnamespaces/{publicNamespaceName}/instances
         Consumer Token 的结果列表仅在 configView.memberOnly.consumer.envs 主动启用的环境中过滤无权限读取的私有 Namespace；公共 Namespace 和未启用环境不增加此项限制。该环境列表默认为空；仅配置 configView.memberOnly.envs 不会启用 Consumer 查看限制。
-        先过滤不可读的 Namespace，再对可读结果分页；被过滤条目不占用返回页的位置。
+        查看限制生效时，先过滤不可读的 Namespace，再对可读结果分页；被过滤条目不占用返回页的位置。未受限制的 Consumer 请求直接使用所请求的页。滚动升级期间，尚未升级的 AdminService 只支持在所请求的页内过滤。
       tags:
         - AppNamespace Management
       parameters:
